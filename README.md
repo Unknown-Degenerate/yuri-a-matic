@@ -152,6 +152,7 @@ data/                glyphs_learned.json, torch_env.json (keep)```
 ## 6. QNA -- Questions never asked
 	Can this run on windows?
 		Not if I have a saying in that.
+	Will this run on React/Serenity/TempleOS?
+		Yes,yes,no.
 
-
-Pronounced as Urea-matic
+## 7. Pronounced as Urea-matic
