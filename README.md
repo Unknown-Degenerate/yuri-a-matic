@@ -1,11 +1,10 @@
 <div align="center">
 
 ```
- __   __            _         _         __  __        _    _
+__   __             _         _         __  __        _    _
  \ \ / / _  _  _ _ (_) ___   /_\   ___ |  \/  | __ _ | |_ (_) __
   \ V / | || || '_|| ||___| / _ \ |___|| |\/| |/ _` ||  _|| |/ _|
    |_|   \_,_||_|  |_|     /_/ \_\     |_|  |_|\__,_| \__||_|\__|
-
 ```
 
 # Yuri-A-Matic
@@ -19,7 +18,7 @@
 [Training time](#3-training-time) ·
 [Troubleshooting](#4-troubleshooting) ·
 [License](#license) ·
-[FAQ](#faq)
+[QNA](#qna-questions-never-asked)
 
 </div>
 
@@ -28,7 +27,7 @@
 ## Requirements
 
 - Linux with Docker and Docker Compose
-- **Your own copy of *Monster Lily*.** It is not included. See the [FAQ](#faq).
+- **Your own copy of *Monster Lily*.** It is not included. See the [QNA](#qna-questions-never-asked).
 - A lot of patience (see [Training time](#3-training-time))
 
 > [!WARNING]
@@ -272,7 +271,7 @@ screenshot of the score screen with your submission. Contributions from anyone e
 under terms that waive section 2.
 
 **6. Game files.** This license covers this repository only. It grants you no rights whatsoever to *Monster Lily* or any of its
-files, art, or data. Those belong to their owners. See the FAQ.
+files, art, or data. Those belong to their owners. See the QNA.
 
 **7. No warranty.** THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
 LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -283,9 +282,9 @@ INCLUDING 16 DAYS OF TRAINING THAT ENDS WITH THE BOT WALKING INTO THE FIRST MONS
 
 ---
 
-## FAQ
+## QNA (Questions Never Asked)
 
-> *Welcome to the Yuri-A-Matic FAQ, brought to you by your friendly neighborhood SysOp. 14.4k connection recommended. ANSI
+> *Welcome to the Yuri-A-Matic QNA, brought to you by your friendly neighborhood SysOp. 14.4k connection recommended. ANSI
 > color required. Please do not page the SysOp during dinner.*
 
 **Q: Can this run on Windows?**
@@ -360,6 +359,12 @@ sysop is always right.
 **Q: Will you add support for $SHINY_NEW_THING?**
 
 **A:** Is it a door game, a text adventure, or a MUD? If not, see "Windows."
+
+If it is, there is one more requirement, and it is not negotiable: **a proposed game module needs a good name, and a
+good name is a pun on the game's own title.** Yuri-A-Matic is the standard to beat, so do not show up with
+`MyGameBot` or `GameGPT`. No pun, no module. I will know a lazy name when I see one, and so will the other callers on
+the board. Put the name and a one-line explanation of the joke in your PR description. If I have to ask what the joke is,
+the joke has failed. (And yes, your hands-on score still has to beat mine. I wrote the rules.)
 
 ---
 
