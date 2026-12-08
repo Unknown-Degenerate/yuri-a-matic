@@ -17,6 +17,7 @@ __   __              _       _         __  __        _    _
 [How it works](#2-how-the-bot-works) ·
 [Training time](#3-training-time) ·
 [Troubleshooting](#4-troubleshooting) ·
+[Technical Model](docs/technical-model.md) ·
 [License](#license) ·
 [QNA](#qna-questions-never-asked)
 
@@ -79,6 +80,9 @@ tensorboard --logdir tensorboard
 ---
 
 ## 2. How the bot works
+
+For the full architecture specification (adapter contracts, `ScreenState` schema, supervisor rules), see the
+[Technical Model](docs/technical-model.md). Coding agents should also read [AGENTS.md](AGENTS.md).
 
 ```
  game window (Xvfb :99/:100/:101)
@@ -215,7 +219,7 @@ Practical order: run a 100,000-step trial first (about 16-19 h) and check `rollo
 ## 5. Layout
 
 ```
-rebuild_bots.sh  docker-compose.yml  Dockerfile  teacher.txt  README.md  CHANGES.md
+rebuild_bots.sh  docker-compose.yml  Dockerfile  teacher.txt  README.md  AGENTS.md  LICENSE  CHANGES.md
 train.py  watch.py  gym_wrapper.py
 roguebot/adapters/   monster_lily_env.py  screen_parser.py  glyph_reader.py  screen_classifier.py  inventory_reader.py
                      enchant_tracker.py  knowledge_learner.py  controller.py  ocr_backend.py  settings_reader.py ...
@@ -224,15 +228,16 @@ game_knowledge.json  knowledge.json  options-fullgame.template.json
 tests/               pytest suite (no game needed):  ./rebuild_bots.sh test
 tools/               label_screen.py, profile_frame.py, extract_game_knowledge.py
 data/                glyphs_learned.json, torch_env.json (keep)
+docs/                technical-model.md (architecture specification)
 ```
 
 ---
 
 ## Contributing
 
-Pull requests are welcome **from people who clear the bar set in the [License](#license)**. If you do, include in your PR:
+Pull requests are welcome **from people who clear the bar set in the [License](LICENSE)**. If you do, include in your PR:
 
-1. A screenshot of your *Monster Lily* score screen (see the license for what counts).
+1. A screenshot of your *Monster Lily* score screen (see the [License](LICENSE) for what counts).
 2. A description of what you changed and why.
 3. A passing `./rebuild_bots.sh test`.
 
@@ -242,41 +247,10 @@ PRs without a qualifying score will be closed with a polite "git gud."
 
 ## License
 
-### The Higher Score License (HSL), version 1.0
+Yuri-A-Matic is released under the **Higher Score License (HSL), version 1.0**. The full text is in [LICENSE](LICENSE).
 
-Copyright (c) 13.0.14.3.0 (8 Ahau 13 Mak), UnknownDegenerate ("the Creator").
-
-**Definitions**
-
-- **Score** means the final score of a completed or ended run of *Monster Lily*, as shown on the game's own score or
-  death screen, on an unmodified copy of the game.
-- **Creator's Score** means the Creator's own best Score, currently: **`<<CREATOR_SCORE: fill me in>>`**.
-  The Creator may raise it at any time. It never goes down.
-- **Qualifying Score** means a Score that is strictly higher than the Creator's Score.
-- **Hands-on Score** means a Score earned by a human typing the keys. Scores earned by this bot, any other bot, a macro, a
-  save-scummer, or a very patient cat do not count.
-
-**1. Use.** You may use, copy, and modify this software for personal, non-commercial purposes, provided you keep this license
-and the copyright notice in every copy.
-
-**2. Contributions.** You may contribute changes to this project (pull requests, patches, issues that include code, or any other
-submission intended for inclusion) only if you hold a Qualifying Score that is also a Hands-on Score. To prove it, include a
-screenshot of the score screen with your submission. Contributions from anyone else will be rejected without review.
-
-**3. Ties.** A Score equal to the Creator's Score is not higher than the Creator's Score. Ties go to the Creator.
-
-**4. Raising the bar.** If the Creator's Score rises, the bar rises with it. Contributions accepted earlier stay accepted.
-
-**5. Redistribution.** You may redistribute unmodified or modified copies under this same license. You may not sublicense
-under terms that waive section 2.
-
-**6. Game files.** This license covers this repository only. It grants you no rights whatsoever to *Monster Lily* or any of its
-files, art, or data. Those belong to their owners. See the QNA.
-
-**7. No warranty.** THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
-LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-CREATOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE,
-INCLUDING 16 DAYS OF TRAINING THAT ENDS WITH THE BOT WALKING INTO THE FIRST MONSTER.
+In short: use it, copy it, and modify it for personal, non-commercial purposes. To contribute, you need a hands-on
+*Monster Lily* score higher than the Creator's. Bots don't count, and ties go to the Creator.
 
 > This is a novelty license. It is not OSI-approved, it is not legal advice, and a real lawyer would have notes.
 
@@ -352,7 +326,7 @@ contributing to this repo anyway.
 
 **Q: Can I contribute?**
 
-**A:** Check the license. If your *hands-on* high score in *Monster Lily* is higher than mine, absolutely. If it is not, then
+**A:** Check the [license](LICENSE). If your *hands-on* high score in *Monster Lily* is higher than mine, absolutely. If it is not, then
 no, and you should go practice. Bots don't count. I check. I *always* check. Ties go to me, because I wrote the rules, and the
 sysop is always right.
 
