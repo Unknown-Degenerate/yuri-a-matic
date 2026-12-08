@@ -1,7 +1,6 @@
 # Yuri-A-Matic
 
 A reinforcement-learning bot that plays the roguelike *Monster Lily* by reading the screen and pressing keys.
-training runs in Docker (at most 3 games in parallel); `./rebuild_bots.sh` is the single launcher.
 
 ## 1. Quick start
 
