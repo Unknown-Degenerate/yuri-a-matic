@@ -80,8 +80,8 @@ Orthogonal weight initialisation is off by default (see Troubleshooting).
 | Low HP (<50%) with an alerted monster adjacent | -2 |
 | Detected / rash / purity status | -0.5 / -1 / +0.5 |
 | Altar offering message / learned Feisty | +5 / +10 |
-| Enchantment total reaches a new high | scale x (new - best)^1.25, only on new highs (cannot be farmed) |
-| On an altar: PEE with purity requirement / killed with death requirement | +15 / +30 (wrong one -2) |
+| Enchantment total reaches a new maximum | scale x (new - best)^1.25|
+| On an altar: PEE  / Sacrifice | +15 / +30 (wrong one -2) |
 | WAIT on a fountain (max 3 per episode) | +5 |
 | Modal dialog / inventory open | -0.1 / -0.01 (inventory forced shut after 40 steps) |
 | Death | -200 |
