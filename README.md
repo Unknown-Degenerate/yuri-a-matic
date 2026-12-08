@@ -133,16 +133,8 @@ Practical order: run a 100,000-step trial first (about 16-19 h) and check `rollo
 ## 4. Troubleshooting
 
 * **Startup stuck.** The trainer prints each phase (`[Training] ...`) and `still: <phase> (Ns)` every 30 s, plus Python stacks every
-  90 s until training starts. From the host: `docker compose top`, `docker compose kill -s USR1 trainer` (stack dump now),
-  `docker compose logs trainer | grep -A25 "most recent call first"`.
-* **torch hangs at 100% CPU of one core.** Seen once: a QR / matmul ran 17+ minutes. Startup now tries several thread / kernel
-  settings in subprocesses (`[TorchEnv] using '<name>'`; this machine needed `single-threaded math`) and remembers the winner in
-  `data/torch_env.json`. `./rebuild_bots.sh probe` prints the table. `TORCH_ENV_PROBE=0` skips the probe.
-* **No `[Training]` line at all.** The container runs an older `train.py`: extract the newest archive and rebuild.
-* **OCR backend.** `EasyOCR unavailable` is expected; Tesseract on CPU is used.
-* **Unknown screens.** Frames the classifier cannot name are saved in `logs/feedback/`; label them with `tools/label_screen.py` (see `teacher.txt`).
-* **Old checkpoints** from before this version do not load (new observation and action space).
-* **Docker pruning** of all stopped containers / images / networks is off unless `PRUNE=1`.
+  90 s until training starts.
+* **Unknown screens.** Frames the classifier cannot name are saved in `logs/feedback/`; label with `tools/label_screen.py` (see `teacher.txt`).
 
 ## 5. Layout
 
