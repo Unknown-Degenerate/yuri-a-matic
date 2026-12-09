@@ -6,7 +6,7 @@ Definitions
 
 - Score means the final score of a completed or ended run of Monster Lily, as shown on the game's own score or
   death screen, on an unmodified copy of the game.
-- Creator's Score means the Creator's own best Score, currently: <<CREATOR_SCORE: fill me in>>.
+- Creator's Score means the Creator's own best Score, currently: 16696
   The Creator may raise it at any time. It never goes down.
 - Qualifying Score means a Score that is strictly higher than the Creator's Score.
 - Hands-on Score means a Score earned by a human typing the keys. Scores earned by this bot, any other bot, a macro, a
