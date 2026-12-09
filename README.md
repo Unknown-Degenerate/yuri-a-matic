@@ -241,7 +241,7 @@ Pull requests are welcome **from people who clear the bar set in the [License](L
 2. A description of what you changed and why.
 3. A passing `./rebuild_bots.sh test`.
 
-PRs without a qualifying score will be closed with a polite "git gud."
+PRs without a qualifying score will be closed.
 
 ---
 
@@ -272,14 +272,9 @@ a shell and a sense of dignity.
 
 **Q: What about WSL? That's basically Linux!**
 
-**A:** Oh, you sweet summer child. "Basically Linux" is "basically a Pentium," and I remember a certain Cyrix chip that
-was "basically a Pentium" too. It said so right on the sticker, it was a hundred bucks cheaper, and it was fine for
-spreadsheets. Then the one game every kid with a 3D card was talking about came out in '96, and that chip's floating-point
-unit showed up to the party like a man bringing a calculator to a knife fight. The frame rate did not lie. You could
-*see* the difference, and so could everyone at the LAN party.
-WSL is Windows wearing a Linux trench coat, and I can see the sticker from here. It will **never** be supported, it is
-intentionally blocked from being supported, and you should not file an issue about it. I will find the issue. I will read it.
-I will smile. And then I will close it.
+**A:** Oh, you sweet summer child. "Basically Linux", I remember a certain Cyrix chip that was "basically a Pentium" too.
+It said so right on the sticker, it was a hundred bucks cheaper, and it was fine for spreadsheets.
+WSL is Windows wearing a Linux trench coat, and I can see the sticker from here.
 
 **Q: Will this run on SerenityOS or ReactOS?**
 
@@ -289,54 +284,48 @@ the *spirit*. Bring snacks.)
 
 **Q: What about TempleOS?**
 
-**A:** No. TempleOS has exactly one program, God's, and it is not mine. 640x480, 16 colors, and zero need for a reinforcement
-learner with a CNN and an LSTM. Terry did not die for this.
+**A:** No.I will not be the one to sully the third temple.
 
 **Q: Where do I get the game files?**
 
-**A:** Bring your own. B.Y.O.G.F. This is not a warez board. I run a *clean* board. There are no game files in this repo, none
+**A:** Bring your own. Buy the game. This is not a warez board. There are no game files in this repo, none
 in the Docker image, and none "just sitting in a folder somewhere" that I'll "accidentally" mention in the next paragraph.
-Go get a legitimate copy of *Monster Lily* from the people who made it, put it where the Docker setup expects it, and *then* we
-can talk. No game files, no bot. No bot, no glory. No glory, and you're stuck playing it yourself like some kind of animal.
+Go get a legitimate copy of *Monster Lily* from the people who made it, put it where the Docker setup expects it.
+No game files, no bot. No bot, no glory. No glory, and you're stuck playing a game with you own hands like a baby.
 
 **Q: The bot is stuck on a screen. Help.**
 
-**A:** Did you read section 4? Of course you didn't. It's the one that says `logs/feedback/`. Read the manual. RTFM, as we
-said back when the manual came in a box. Then label the frame with `tools/label_screen.py`.
+**A:** Did you read section 4? Of course you didn't. It's the one that says `logs/feedback/`. Read the manual.
+Then label the frame with `tools/label_screen.py`.
 
 **Q: Training takes 16 days?!**
 
-**A:** Back in my day, we waited three hours for a 1 MB file and *thanked* the modem. Sixteen days is a long weekend. It's a Gentoo
-`emerge --update --deep --newuse @world` with a coffee break, and people do *that* for fun and call it a personality. Watch the `[Perf]` lines, go outside, touch a bit of grass, and trim the beard while you're at it. It has been
-compiling alongside the kernel and it is starting to look like a core dump. Then come back. Preferably *do not* leave the
-BBS... I mean, the terminal, open.
+**A:** Sixteen days is a long weekend. It's a Gentoo update with a coffee break,people do *that* for fun and call it a personality.
+Watch the `[Perf]` lines, go outside, touch a bit of grass, and trim the beard while you're at it.
+Patience is a great virtue to have.
 
 **Q: Why is it called Yuri-A-Matic? How do I say it?**
 
-**A:** "Urea-matic." You're welcome. I spent years on that name, because it is a three-part pun, and I am only going to
-explain two of the parts.
+**A:** "Urea-matic." You're welcome. I spent years on that name, because it is a three-part pun.
 
-1. **Rog-O-Matic.** The legendary bot that played *Rogue* by itself, back when I was still dialing in. Look it up on Bing. Go
-   on, I'll wait.
-2. **White lilies.** Look up what they stand for in a certain genre of manga and anime. Same place. No, I will not
-   spell it out for you.
+1. **Rog-O-Matic.** The legendary bot that played *Rogue* by itself. Look it up on Bing.
+   
+2. **Lilies.** Yuri in japanese.
 
-The third part? Play the game and find out. If you can't work it out on your own after that, you have no business
-contributing to this repo anyway.
+The third part? Play the game and find out.
 
 **Q: Can I contribute?**
 
 **A:** Check the [license](LICENSE). If your *hands-on* high score in *Monster Lily* is higher than mine, absolutely. If it is not, then
-no, and you should go practice. Bots don't count. I check. I *always* check. Ties go to me, because I wrote the rules, and the
-sysop is always right.
+no, and you should go practice.
 
 **Q: Will you add support for $SHINY_NEW_THING?**
 
 **A:** Is it a door game, a text adventure, or a MUD? If not, see "Windows."
 
-If it is, there is one more requirement, and it is not negotiable: **a proposed game module needs a good name, and a
+If it is, Then: **a proposed game module needs a good name, and a
 good name is a pun on the game's own title.** Yuri-A-Matic is the standard to beat, so do not show up with
-`MyGameBot` or `GameGPT`. No pun, no module. I will know a lazy name when I see one, and so will the other callers on
+`GameBot` or `GameGPT`. No pun, no module. I will know a lazy name when I see one, and so will the other callers on
 the board. Put the name and a one-line explanation of the joke in your PR description. If I have to ask what the joke is,
 the joke has failed. (And yes, your hands-on score still has to beat mine. I wrote the rules.)
 
