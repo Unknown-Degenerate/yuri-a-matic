@@ -300,8 +300,8 @@ Then label the frame with `tools/label_screen.py`.
 
 **Q: Training takes 16 days?!**
 
-**A:** Sixteen days is a long weekend. It's a Gentoo update with a coffee break,people do *that* for fun and call it a personality.
-Watch the `[Perf]` lines, go outside, touch a bit of grass, and trim the beard while you're at it.
+**A:** You don't have to babysit the bot. It's a Gentoo update ,people *choose* to do that for fun and torture.
+Watch the `[Perf]` lines, go outside, touch grass, and trim the beard while you're at it.
 Patience is a great virtue to have.
 
 **Q: Why is it called Yuri-A-Matic? How do I say it?**
@@ -310,7 +310,7 @@ Patience is a great virtue to have.
 
 1. **Rog-O-Matic.** The legendary bot that played *Rogue* by itself. Look it up on Bing.
    
-2. **Lilies.** Yuri in japanese.
+2. **Lilies.** Yuri in Japanese.
 
 The third part? Play the game and find out.
 
