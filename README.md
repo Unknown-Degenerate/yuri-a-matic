@@ -263,24 +263,17 @@ In short: use it, copy it, and modify it for personal, non-commercial purposes. 
 
 **Q: Can this run on Windows?**
 
-**A:** No. Next question.
+**A:** No.
 
-Okay, fine, I'll elaborate, since you clearly lack the 28.8k modem of patience to read between the lines. It will not run on
-Windows, and that is **intentional**. I did not forget. I did not "run out of time." I looked at the situation and I *chose*.
-Xvfb, xdotool and a Docker image that behaves itself are not things I am going to beg a Start Menu for. Real systems have
-a shell and a sense of dignity.
+Real systems have a shell and a sense of dignity.
 
 **Q: What about WSL? That's basically Linux!**
 
-**A:** Oh, you sweet summer child. "Basically Linux", I remember a certain Cyrix chip that was "basically a Pentium" too.
-It said so right on the sticker, it was a hundred bucks cheaper, and it was fine for spreadsheets.
-WSL is Windows wearing a Linux trench coat, and I can see the sticker from here.
+**A:** Sure, if you can run quake on Cyrix.
 
 **Q: Will this run on SerenityOS or ReactOS?**
 
-**A:** Yes and yes. Now *that's* what I call a hobby operating system, and a free reimplementation of a thing I refuse to
-name. Good taste, friend. (Whether the dependencies run on them is between you, your package manager and your god. I support
-the *spirit*. Bring snacks.)
+**A:** Yes and yes. Working on it.
 
 **Q: What about TempleOS?**
 
