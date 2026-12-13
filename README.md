@@ -276,4 +276,10 @@ A: Is it a door game, a text adventure, or a MUD? If not, see "Windows."
 
 If it is, then: a proposed game module needs a good name, and a good name is a pun on the game's own title. Yuri-A-Matic is the standard to beat, so do not show up with GameBot or GameGPT. No pun, no module. I will know a lazy name when I see one, and so will the other callers on the board. Put the name and a one-line explanation of the joke in your PR description. If I have to ask what the joke is, the joke has failed. (And yes, your hands-on score still has to beat mine. I wrote the rules.)
 
+## Log Book
+13/12/26 bot v0.0.1 was trained for 86 hours
+started maxing its predictive powers by only doing one action ad nauseum
+Must prevent pathological behavior
+
+
 Thanks for calling. `NO CARRIER.`
