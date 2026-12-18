@@ -83,9 +83,9 @@ case "$MODE" in
 esac
 
 echo "=== Stopping running bots ==="
-# Stop only this checkout's old monitor before recreating its trainer.
+# Unregister only this checkout's bot before recreating its trainer.
 if command -v python3 >/dev/null 2>&1; then
-  python3 voyeur/launch.py stop || echo "Warning: could not stop previous Voyeur monitor." >&2
+  python3 voyeur/launch.py stop yuri || echo "Warning: could not stop previous Voyeur monitor." >&2
 fi
 docker compose down --remove-orphans
 if [[ "${PRUNE:-0}" == "1" ]]; then

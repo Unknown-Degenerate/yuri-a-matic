@@ -209,7 +209,7 @@ tests/               pytest suite and recorded screen fixtures
 tools/               label_screen.py, profile_frame.py, export_knowledge.py, ...
 data/                glyphs_learned.json, torch_env.json (keep)
 docker/              optional GPU Dockerfile, Compose and requirements
-voyeur/              install.sh, voyeur-snapshot, collector.py, test_collector.py
+voyeur/              launch.py, install.sh, voyeur-snapshot, snapshot.py, collector.py
   web/               index.html and logo assets
   README.md          setup and monitoring instructions
 teacher.txt          copy-paste commands and screen labelling
@@ -217,7 +217,7 @@ teacher.txt          copy-paste commands and screen labelling
 
 ## 7. Voyeur
 
-If you are going to watch the bot make questionable decisions for several hours, you might as well do it from a browser. Voyeur watches the existing Xvfb displays (`:99`, `:100`, `:101`), taking one screenshot every 15 seconds. Choose between the CCTV overview and the Twitch-style interface.
+If you are going to watch the bot make questionable decisions for several hours, you might as well do it from a browser. Voyeur watches the existing Xvfb displays (`:99`, `:100`, `:101`), using an independent timer for each bot: one screenshot every 45 seconds for a single worker, or rotating through multiple workers every 15 seconds. Choose between the CCTV overview and the Twitch-style interface.
 
 The Statistics page shows PPO metrics, deepest dungeon floor, confirmed deaths and training logs. Voyeur reads screenshots and Docker logs without controlling the game or interrupting training. See [installation and configuration](voyeur/README.md).
 
