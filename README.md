@@ -193,22 +193,37 @@ Practical order: run a 100,000-step trial first (about 16-19 h) and check `rollo
 
 ## 6. Layout
 
-```
-rebuild_bots.sh  docker-compose.yml  Dockerfile  teacher.txt  README.md  CHANGES.md
-train.py  watch.py  gym_wrapper.py
-roguebot/adapters/   monster_lily_env.py  screen_parser.py  glyph_reader.py  screen_classifier.py  inventory_reader.py
-                     enchant_tracker.py  knowledge_learner.py  controller.py  ocr_backend.py  settings_reader.py ...
-roguebot/core/       features.py  hierarchy.py  policy.py  torch_env.py  monsters.py
-                     (adapters also: examine_reader.py)
-monster_stats.json   recorded Examine cards + altar / noise / lock mechanics
-game_knowledge.json  knowledge.json  options-fullgame.template.json
-tests/               pytest suite (no game needed; includes real screenshots in tests/frames/shots):  ./rebuild_bots.sh test
-tools/               label_screen.py, profile_frame.py, extract_game_knowledge.py, harvest_glyphs.py, glyph_truth.json
+The current testing tree is laid out as follows. Keep runtime data between runs.
+
+```text
+rebuild_bots.sh      Dockerfile, docker-compose.yml, docker-entrypoint.sh
+train.py             watch.py, gym_wrapper.py, main.py
+roguebot/adapters/   monster_lily_env.py, screen_parser.py, glyph_reader.py,
+                     screen_classifier.py, controller.py, inventory_reader.py,
+                     enchant_tracker.py, ocr_backend.py, status_levels.py, ...
+roguebot/core/       hierarchy.py, policy.py, features.py, depth.py, monsters.py,
+                     lifecycle.py, rl_agent.py, torch_env.py
+monster_stats.json   game_knowledge.json, game_rules.json, knowledge.json
+docs/                technical-model.md
+tests/               pytest suite and recorded screen fixtures
+tools/               label_screen.py, profile_frame.py, export_knowledge.py, ...
 data/                glyphs_learned.json, torch_env.json (keep)
-legacy/              superseded code, kept for reference
+docker/              optional GPU Dockerfile, Compose and requirements
+voyeur/              install.sh, voyeur-snapshot, collector.py, test_collector.py
+  web/               index.html and logo assets
+  README.md          setup and monitoring instructions
+teacher.txt          copy-paste commands and screen labelling
 ```
 
-## 7. Exporting the knowledge base
+## 7. Voyeur
+
+If you are going to watch the bot make questionable decisions for several hours, you might as well do it from a browser. Voyeur watches the existing Xvfb displays (`:99`, `:100`, `:101`), taking one screenshot every 15 seconds. Choose between the CCTV overview and the Twitch-style interface.
+
+The Statistics page shows PPO metrics, deepest dungeon floor, confirmed deaths and training logs. Voyeur reads screenshots and Docker logs without controlling the game or interrupting training. See [installation and configuration](voyeur/README.md).
+
+![Voyeur's Twitch-style interface (the shared monitor showing Lily’s Triad)](voyeur/screenshot.webp)
+
+## 8. Exporting the knowledge base
 
 `./rebuild_bots.sh export` (or `python3 tools/export_knowledge.py OUT --images --zip`) writes one bundle: `briefing.md` (the whole
 knowledge as text, to give to another language model), `knowledge.json` (rules, monsters joined from the game binary and the
@@ -218,7 +233,7 @@ deterministic). Facts that are unknown stay listed as open questions. `game_rule
 mechanics: edit it when you learn something. `tools/import_knowledge.py` verifies a bundle and merges its glyphs and monster stats
 into another project without overwriting what that project already knows.
 
-## 8. Known gaps
+## 9. Known gaps
 
 * Not verified against the real game: goal budgets / descend rule, what locked stairs and the crystal look like, what makes a skirt "used", and the hierarchy's behaviour
   (tested only on a mock game; training pipelines were exercised on the mock, the real game runs only through `worker` so far).
@@ -226,10 +241,4 @@ into another project without overwriting what that project already knows.
   training) than the code implements.
 * Monster stats (HP, damage, speed) are not in the game binary and are not modelled; the policy learns them from experience.
 
-## 9. Voyeur
-
-If you are going to watch the bot make questionable decisions for several hours, you might as well do it from a browser. Voyeur watches the existing Xvfb displays (`:99`, `:100`, `:101`), taking one screenshot every 15 seconds. Choose between the CCTV overview and the Twitch-style interface.
-
-The Statistics page shows PPO metrics, deepest dungeon floor, confirmed deaths and training logs. Voyeur reads screenshots and Docker logs without controlling the game or interrupting training. See [installation and configuration](voyeur/README.md).
-
-![Voyeur's Twitch-style interface (the shared monitor showing Lily’s Triad)](voyeur/screenshot.webp)
+Thanks for calling. `NO CARRIER.`
