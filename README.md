@@ -225,3 +225,11 @@ into another project without overwriting what that project already knows.
 * The spec document `ROG-O-MATIC_Technical_Model` describes a larger system (supervisor, JSONL events, hash-keyed knowledge, fleet
   training) than the code implements.
 * Monster stats (HP, damage, speed) are not in the game binary and are not modelled; the policy learns them from experience.
+
+## 9. Voyeur
+
+If you are going to watch the bot make questionable decisions for several hours, you might as well do it from a browser. Voyeur watches the existing Xvfb displays (`:99`, `:100`, `:101`), taking one screenshot every 15 seconds. Choose between the CCTV overview and the Twitch-style interface.
+
+The Statistics page shows PPO metrics, deepest dungeon floor, confirmed deaths and training logs. Voyeur reads screenshots and Docker logs without controlling the game or interrupting training. See [installation and configuration](voyeur/README.md).
+
+![Voyeur's Twitch-style interface (the shared monitor showing Lily’s Triad)](voyeur/screenshot.webp)
