@@ -1,16 +1,24 @@
 """What is known about each monster: shipped stats (monster_stats.json) plus what the bot learns
 from Examine cards at run time (data/monster_stats_learned.json, a mounted volume).
 
-Fields per monster: glyph, hp, atk [lo, hi], ac, hit, description, attacks [{name, special}].
+Fields per monster: glyph, hp, atk [lo, hi], ac, hit, description, attacks [{name, special}]; from monster_stats.csv also
+min_depth / max_depth (not for uniques), movespeed (lower = faster), regen_cooldown, unique, aliases, scaling (Samson).
+Depth analysis lives in roguebot/core/depth.py.
 The map glyph is not unique to one monster, so by_glyph() returns a list; callers prefer the name from
 the on-screen legend when they have it.
 """
 import json
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 STATS = os.path.join(ROOT, "monster_stats.json")
+
+
+def compact(name):
+    """Spelling-insensitive key: 'Ur-Vine', 'Urvine' and 'ur vine' are the same monster."""
+    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
 
 
 def _load(path):
@@ -26,14 +34,29 @@ class MonsterBook:
             "MONSTER_STATS_LEARNED", os.path.join(os.environ.get("DATA_DIR", "data"), "monster_stats_learned.json"))
         self.monsters = _load(path)
         for k, v in _load(self.learned_path).items():
-            self.monsters.setdefault(k, {}).update(v)
+            self.monsters.setdefault(self._resolve(k), {}).update(v)
+        self._reindex()
+
+    def _reindex(self):
+        self._index = {}
+        for k, v in self.monsters.items():
+            self._index[compact(k)] = k
+            for a in v.get("aliases", []):
+                self._index.setdefault(compact(a), k)
+
+    def _resolve(self, name):
+        """The stored key for a name (exact, then spelling-insensitive / alias), else the plain key."""
+        k = self.key(name)
+        if k in self.monsters:
+            return k
+        return getattr(self, "_index", {}).get(compact(name), k)
 
     @staticmethod
     def key(name):
         return " ".join((name or "").lower().split())
 
     def get(self, name):
-        return self.monsters.get(self.key(name))
+        return self.monsters.get(self._resolve(name))
 
     def by_glyph(self, glyph):
         return [dict(v, name=k) for k, v in self.monsters.items() if v.get("glyph") == glyph and "hp" in v]
@@ -59,11 +82,13 @@ class MonsterBook:
         entry = {k: card[k] for k in ("hp", "atk", "ac", "hit", "description", "attacks") if k in card}
         if glyph and glyph not in "?":
             entry["glyph"] = glyph
-        old = self.monsters.get(self.key(card["name"]), {})
+        key = self._resolve(card["name"])
+        old = self.monsters.get(key, {})
         if all(old.get(k) == v for k, v in entry.items()):
             return False
-        self.monsters.setdefault(self.key(card["name"]), {}).update(entry)
-        self._save(self.key(card["name"]), entry)
+        self.monsters.setdefault(key, {}).update(entry)
+        self._reindex()
+        self._save(key, entry)
         return True
 
     def _save(self, key, entry):

@@ -5,6 +5,7 @@ import numpy as np
 import mss
 import re
 
+from .status_levels import has_crystal, status_levels
 from .screen_classifier import classify_static, pink_frame_box, yes_no_prompt
 from .screen_labels import ScreenLabels
 from .examine_reader import legend_glyph, parse_card
@@ -12,7 +13,7 @@ from .glyph_reader import GlyphReader
 from .ocr_backend import get_ocr
 
 KNOWLEDGE_BASE = {
-    "statuses": ["Lust", "Zomb", "Stealth", "Noise", "Rash", "Purity"],
+    "statuses": ["Lust", "Zomb", "Stealth", "Noise", "Rash", "Purity", "Weak", "Preg"],
     "entities": {
         "@": "player",
         "s": "snake",
@@ -120,7 +121,7 @@ class MonsterLilyScreenParser:
 
     def _is_gameplay(self, frame):
         """Positive gameplay detection: the right-hand HUD shows HP / LV / Hall."""
-        return re.search(r"(HP|LV|Hall)\s*:?\s*\d", self._hud_text(frame)) is not None
+        return re.search(r"(HP|LV|Hall|Labs?)\s*:?\s*\d", self._hud_text(frame)) is not None
 
     def classify_screen(self, frame):
         """Return the screen type. Extra info (e.g. menu cursor) goes in self.last_extra."""
@@ -150,6 +151,8 @@ class MonsterLilyScreenParser:
                 kind = "collect_items"
             elif "noise" in low:
                 kind = "altar_noise"          # "Pray to the god of noise?" (red frame)
+            elif "crystal" in low:
+                kind = "use_crystal"
             elif "offer" in low or "pantsu" in low or "god of" in low:
                 kind = "altar_offer"          # "Offer your {item} to the God of Pantsu?"
             else:
@@ -262,6 +265,15 @@ class MonsterLilyScreenParser:
                 if name and not any(st.lower() in name.lower() for st in KNOWLEDGE_BASE["statuses"]):
                     enemy_legend[glyph] = name
 
+        # levels come from the length of the badge bar, which is more reliable than OCR ("Rash 2", "Poison 3")
+        levels = status_levels(frame)
+        for key, label in (("rash", "Rash"), ("poison", "Poison")):
+            if levels.get(key):
+                active_statuses = [x for x in active_statuses if not x.lower().startswith(label.lower())]
+                active_statuses.append(f"{label} {levels[key]}")
+        for key, label in (("preg", "Preg"), ("weak", "Weak")):
+            if levels.get(key) and not any(x.lower().startswith(label.lower()) for x in active_statuses):
+                active_statuses.append(label)                  # the timed badge is recognised by its colour
         return active_statuses, enemy_legend
 
     def parse_message_log(self, frame):
@@ -288,7 +300,7 @@ class MonsterLilyScreenParser:
 
         hp_match = re.search(r"HP:\s*(\d+)/(\d+)", ui_text)
         lv_match = re.search(r"LV:\s*(\d+)", ui_text)
-        floor_match = re.search(r"Hall\s*(\d+)", ui_text)
+        floor_match = re.search(r"(Hall|Labs?)\s*(\d+)", ui_text)
 
         if hp_match:
             ui_data["valid"] = True
@@ -297,7 +309,9 @@ class MonsterLilyScreenParser:
         if lv_match:
             ui_data["level"] = int(lv_match.group(1))
         if floor_match:
-            ui_data["floor"] = int(floor_match.group(1))
+            ui_data["floor"] = int(floor_match.group(2))
+            ui_data["area"] = "Hall" if floor_match.group(1) == "Hall" else "Labs"
+        ui_data["crystal"] = has_crystal(frame)               # a crystal is carried (icon in the top status row)
         ac_match = re.search(r"AC:\s*(-?\d+)", ui_text)
         if ac_match:
             ui_data["ac"] = int(ac_match.group(1))

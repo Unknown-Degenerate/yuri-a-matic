@@ -8,15 +8,18 @@ Compared with the first version:
   * a time limit is reported as `truncated`, a death as `terminated` (PPO bootstraps correctly);
   * non-gameplay screens (inventory, dialogs) keep showing the last known map.
 """
+import os
+
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
+from roguebot.core import depth as D
 from roguebot.core import features as F
 from roguebot.core.monsters import MonsterBook
 
 from roguebot.core.hierarchy import N_GOALS   # noqa: E402
-N_SCALARS = 28
+N_SCALARS = 28                    # base scalars; DEPTH_FEATURES=1 (default) appends D.N_DEPTH_SCALARS more
 
 
 class MonsterLilyGymWrapper(gym.Env):
@@ -28,7 +31,10 @@ class MonsterLilyGymWrapper(gym.Env):
         self.n_goals = n_goals
         self.n_actions = int(self.env.num_actions)
         self.action_space = spaces.Discrete(self.n_actions)
-        self.vec_size = N_SCALARS + self.n_actions + self.n_goals + 1
+        # DEPTH_FEATURES=0 gives exactly the previous observation (use it for the baseline run in an A/B profile)
+        self.depth_on = os.environ.get("DEPTH_FEATURES", "1") != "0"
+        self.n_scalars = N_SCALARS + (D.N_DEPTH_SCALARS if self.depth_on else 0)
+        self.vec_size = self.n_scalars + self.n_actions + self.n_goals + 1
         self.observation_space = spaces.Dict({
             "map": spaces.Box(0.0, 1.0, (F.N_PLANES, F.MAP_H, F.MAP_W), np.float32),
             "vec": spaces.Box(-1.0, 1.0, (self.vec_size,), np.float32),
@@ -37,6 +43,7 @@ class MonsterLilyGymWrapper(gym.Env):
         self._grid = []
         self._prev_action = -1
         self.book = getattr(env, "monsters", None) or MonsterBook()
+        self.near_mimic = self.near_slime = False   # within 6 cells: out-of-depth monster / a slime
         self.near_threat = 0.0         # worst hit of a monster within 6 cells, as a fraction of current HP
         self.goal = -1                 # -1: no goal (flat training)
         self.goal_age = 0.0            # 0..1, fraction of the goal's time budget used
@@ -46,18 +53,36 @@ class MonsterLilyGymWrapper(gym.Env):
         self.goal, self.goal_age = int(goal), float(age)
 
     def monster_threat(self, scan, hp, state):
-        """-> (worst hit / HP over monsters within 6 cells, share of those whose stats are unknown)."""
+        """-> (worst hit / HP over monsters within 6 cells, share of those whose stats are unknown).
+
+        With depth features on, a monster without an ATK card is assumed to hit as hard as the hardest-hitting
+        known monster that can spawn on this floor (it still counts as unknown in the second value)."""
         player, legend = scan["player"], state.get("enemy_legend") or {}
         worst, unknown, n = 0.0, 0, 0
+        depth = self._depth(state)
+        guess = D.pool_worst_atk(self.book, depth) if self.depth_on else None
+        self.near_mimic = self.near_slime = False
         for x, y, _ in scan["monsters"]:
             if player is None or F.manhattan(player, (x, y)) > 6:
                 continue
             glyph = F.split_glyph(self._grid[y][x])[0]
+            name = legend.get(glyph)
+            if name:                                       # strategy triggers (see HeuristicManager)
+                self.near_slime |= "slime" in name.lower()
+                self.near_mimic |= D.out_of_depth(self.book, name, depth)   # a monster that cannot exist here
             stats = self.book.stats_for(glyph, legend.get(glyph))
             n += 1
             unknown += stats is None
-            worst = max(worst, self.book.threat(stats, hp))
+            t = self.book.threat(stats, hp)
+            if guess and not (stats and "atk" in stats):
+                t = min(1.0, guess / max(1, hp))
+            worst = max(worst, t)
         return worst, (unknown / n if n else 0.0)
+
+    def _depth(self, state):
+        # best_floor counts continuously through the areas; ui["floor"] restarts at 1 in each area (e.g. the Labs)
+        ui = state.get("ui") or {}
+        return getattr(self.env, "best_floor", None) or ui.get("floor") or 1
 
     # observation -----------------------------------------------------------------------
     def _scalars(self, state):
@@ -89,6 +114,8 @@ class MonsterLilyGymWrapper(gym.Env):
             float(bool(scan["zone_monsters"])), float(scan["player_on_altar"]),
         ]
         assert len(v) == N_SCALARS
+        if self.depth_on:                       # what this floor can spawn (roguebot/core/depth.py)
+            v += D.expected_features(self.book, self._depth(state))
         prev = np.zeros(self.n_actions, np.float32)
         if self._prev_action >= 0:
             prev[self._prev_action] = 1.0

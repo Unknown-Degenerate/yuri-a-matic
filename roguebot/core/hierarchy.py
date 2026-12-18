@@ -65,6 +65,14 @@ class Facts:
     crystals: int = 0
     threat: float = 0.0              # worst hit of a nearby monster / current HP
     floor_steps: int = 0
+    mimic_near: bool = False         # an enemy that cannot exist on this floor is within 6 cells
+    slime_near: bool = False
+    rash_ticks: int = 0              # 3 ticks make the rash permanent
+    poison_ticks: int = 0            # poison level 1-3 (HUD bar length)
+    pantsu_ready: bool = False       # the garment is used up (worn long enough): offer it at an altar
+    altar_req: str = ""              # what the altar on this floor demands ("death", "underpants", "noise" ...)
+    preg: bool = False               # Preg (Amos King warped in: medicine kills him, the env drinks it as a reflex)
+    weak: bool = False               # the Weak status (a mimic's infection: lowers max HP until a medicine is used)
     scan: dict = field(default_factory=lambda: F.scan([]))
 
     @property
@@ -105,7 +113,11 @@ def read_facts(wrapper):
         death_pending=getattr(e, "altar_requirement", None) == "death" and not getattr(e, "altar_done", False),
         locked=getattr(e, "stairs_locked", False), crystals=getattr(e, "crystals", 0),
         threat=getattr(wrapper, "near_threat", 0.0),
-        floor_steps=getattr(e, "floor_steps", 0), scan=F.scan(wrapper._grid))
+        floor_steps=getattr(e, "floor_steps", 0), scan=F.scan(wrapper._grid),
+        mimic_near=getattr(wrapper, "near_mimic", False), slime_near=getattr(wrapper, "near_slime", False),
+        rash_ticks=getattr(e, "rash_ticks", 0), poison_ticks=getattr(e, "poison_ticks", 0),
+        weak=getattr(e, "has_weak", False), preg=getattr(e, "has_preg", False),
+        pantsu_ready=getattr(e, "pantsu_phase", None) == "return", altar_req=getattr(e, "altar_requirement", None) or "")
 
 
 # ------------------------------------------------------------------------------------------
@@ -147,7 +159,7 @@ class GoalShaper:
             r, reached = r + self.bonus, True
         elif g == Goal.RECOVER:
             r += 5.0 * max(0.0, f.hp_frac - self.prev.hp_frac)
-            if f.hp_frac >= 0.9:
+            if f.hp_frac >= 0.9 and not f.poison_ticks:
                 r, reached = r + 2.0, True
         elif g == Goal.GEAR and (f.gear_score != self.start.gear_score or f.enchant > self.start.enchant
                                  or f.inv_count < self.start.inv_count):
@@ -159,6 +171,8 @@ class GoalShaper:
                 r, reached = r + 3.0, True
             elif f.altar_done and not self.start.altar_done:
                 r, reached = r + 5.0, True
+            elif self.start.pantsu_ready and not f.pantsu_ready:      # the garment was accepted
+                r, reached = r + 5.0, True
         self.prev = f
         return r, reached
 
@@ -167,21 +181,44 @@ class GoalShaper:
 class HeuristicManager:
     """Readable priority rules. Replace or fine-tune with ManagerEnv once the worker is good."""
 
-    def __init__(self, low_hp=0.4, items_while_monsters=False, min_floor_steps=150, descend_hp=0.6):
+    def __init__(self, low_hp=0.4, items_while_monsters=False, min_floor_steps=150, descend_hp=0.6, rash_flee_ticks=2):
+        self.poison_rest = False                   # a poison rest is owed: first let it run out, then heal
+        self.rash_flee_ticks = rash_flee_ticks     # slimes are fled from once rash has this many ticks (3 = permanent)
         self.low_hp, self.items_while_monsters = low_hp, items_while_monsters
         self.min_floor_steps, self.descend_hp = min_floor_steps, descend_hp
         self.gear_checked_at = -1               # inventory size at the last GEAR goal
         self.last_floor = 1
 
     def reset(self):
-        self.gear_checked_at, self.last_floor = -1, 1
+        self.gear_checked_at, self.last_floor, self.poison_rest = -1, 1, False
+
+    def must_flee(self, f: Facts):
+        """Strategy triggers: a mimic (an enemy that cannot exist on this floor), or a slime while rash is one tick
+        from permanent. The only escape the goals offer is the stairs, so this applies once they are known."""
+        danger = f.mimic_near or (f.slime_near and f.rash_ticks >= self.rash_flee_ticks)
+        return danger and bool(f.scan["stairs"]) and (not f.locked or f.crystals > 0)
 
     def choose(self, f: Facts):
         if f.floor != self.last_floor:                         # new floor: look at the bag again
             self.last_floor, self.gear_checked_at = f.floor, -1
+        if self.must_flee(f):
+            return Goal.DESCEND
         if f.hp_frac < self.low_hp:
             return Goal.RECOVER
         calm = not f.monsters_near
+        # Poison (any level): once no monster is near, rest twice. The first rest lets the remaining poison
+        # damage land (a RECOVER goal does not end while poisoned); the second heals what it took.
+        if calm and f.poison_ticks:
+            self.poison_rest = True
+            return Goal.RECOVER
+        if calm and self.poison_rest:
+            if f.hp_frac < 0.9:
+                return Goal.RECOVER
+            self.poison_rest = False
+        # Pantsu task: the underpants have been worn for PANTSU_STEPS steps; go back to the altar, but only once no
+        # monster is near (everything else carries on as normal until then).
+        if calm and f.pantsu_ready and f.scan["altars"] and f.altar_req in ("", "underpants"):
+            return Goal.ALTAR
         if calm and f.inv_count != self.gear_checked_at and f.inv_count > 0:
             self.gear_checked_at = f.inv_count                 # one GEAR pass per bag change
             return Goal.GEAR
@@ -198,6 +235,8 @@ class HeuristicManager:
 
     def interrupt(self, f: Facts, goal):
         """True when the running goal must be dropped now (cheap check every step)."""
+        if goal not in (Goal.DESCEND, Goal.RECOVER) and self.must_flee(f):
+            return True
         return goal != Goal.RECOVER and f.hp_frac < self.low_hp * 0.75 and f.threatened
 
 
