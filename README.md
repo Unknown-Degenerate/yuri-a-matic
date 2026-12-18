@@ -283,3 +283,11 @@ Must prevent pathological behavior
 
 
 Thanks for calling. `NO CARRIER.`
+
+## 9. Voyeur
+
+If you are going to watch the bot make questionable decisions for several hours, you might as well do it from a browser. Available on the `testing` branch, Voyeur watches the existing Xvfb displays (`:99`, `:100`, `:101`), taking one screenshot every 15 seconds. Choose between the CCTV overview and the Twitch-style interface.
+
+The Statistics page shows PPO metrics, deepest dungeon floor, confirmed deaths and training logs. Voyeur reads screenshots and Docker logs without controlling the game or interrupting training. See [installation and configuration](https://github.com/Unknown-Degenerate/yuri-a-matic/blob/testing/voyeur/README.md).
+
+![Voyeur's Twitch-style interface (the shared monitor showing Lily’s Triad)](https://raw.githubusercontent.com/Unknown-Degenerate/yuri-a-matic/testing/voyeur/screenshot.webp)
