@@ -126,7 +126,7 @@ def build_bot():
             "goals": {g.name: H.GOAL_BUDGET[g] for g in H.Goal},
             "reward_weights_default": dict(sorted(knobs.items())),
             "reward_notes": "depth, exploration and enchantment rewards are high-water marks; an unreadable HUD never changes a reward; death -200",
-            "policy": "RecurrentPPO (LSTM 128) with a CNN over 15 map planes + 28 scalars; PPO manager on top (optional)",
+            "policy": "RecurrentPPO (LSTM 128) with a CNN over 15 map planes + 28 scalars (+5 depth scalars when DEPTH_FEATURES=1); PPO manager on top (optional)",
             "answers_to_prompts": {"collect_items": "No", "altar_offer": "Yes", "altar_noise": "Yes if HP >= 60%", "other": "No"}}
 
 
@@ -186,12 +186,16 @@ def briefing(k, glyphs, content_hash):
           "## Entities and glyphs", "", r["entities"]["monsters"], "", f"Alerted: {r['entities']['alerted']}.", ""]
     L += [f"- `{a}`: {b}" for a, b in r["entities"]["terrain"].items()]
     L += ["", "## Monsters", "", "Stats are from the in-game Examine card (HP, ATK damage range, AC, HIT). "
+          "Depth range, speed (lower = faster) and regen come from the game's stats table; ATK is '?' until an Examine "
+          "card has been read. Uniques have no depth range; Shamir is a unique but normal enemy, not a boss. "
           "Monsters without stats are listed in the data file with their description only.", "",
-          "| Monster | Glyph | HP | ATK | AC | HIT | Notes |", "|---|---|---|---|---|---|---|"]
+          "| Monster | Glyph | HP | ATK | AC | HIT | Depth | Speed | Notes |", "|---|---|---|---|---|---|---|---|---|"]
     for m in k["monsters"]:
         s = m.get("stats", {})
         if "hp" in s:
-            L.append(f"| {m['name']} | `{s.get('glyph', '?')}` | {s['hp']} | {s['atk'][0]}-{s['atk'][1]} | {s.get('ac', '')} | {s.get('hit', '')} | {s.get('notes', '')} |")
+            atk = f"{s['atk'][0]}-{s['atk'][1]}" if s.get("atk") else "?"
+            depth = f"{s['min_depth']}-{s['max_depth']}" if s.get("min_depth") is not None else ("unique" if s.get("unique") else "")
+            L.append(f"| {m['name']} | `{s.get('glyph', '?')}` | {s['hp']} | {atk} | {s.get('ac', '')} | {s.get('hit', '')} | {depth} | {s.get('movespeed', '')} | {s.get('notes', '')} |")
     n_known = sum(1 for m in k["monsters"] if "hp" in m.get("stats", {}))
     L += ["", f"{n_known} of {len(k['monsters'])} monsters have card stats. Descriptions of all of them come from the game binary.", "",
           "## Items (from the game binary)", ""]

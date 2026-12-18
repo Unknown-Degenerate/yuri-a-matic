@@ -12,7 +12,12 @@
    "hit": 3,
    "description": "A reverse-flying bird. Resembles a woman's rear. Can fly.",
    "attacks": [],
-   "notes": "flies"
+   "notes": "flies",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 1,
+   "max_depth": 6
   },
   "qarinah": {
    "glyph": "4",
@@ -29,7 +34,12 @@
      "name": "Zombify",
      "special": "Brain death awaits."
     }
-   ]
+   ],
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 2,
+   "max_depth": 9
   },
   "shamir": {
    "glyph": "Ħ",
@@ -42,7 +52,13 @@
    "hit": 9,
    "description": "A creeping creature of the earth. Cannot be transformed.",
    "attacks": [],
-   "notes": "cannot be transformed"
+   "notes": "cannot be transformed",
+   "unique": true,
+   "movespeed": 60,
+   "regen_cooldown": 1,
+   "boss": false,
+   "progress_marker": false,
+   "moves_on_walls_only": true
   },
   "slime girl": {
    "glyph": "3",
@@ -55,7 +71,12 @@
    "hit": 2,
    "description": "A cute Hanwu girl but she's made of goo! Her goop is infectious. Avoid direct hits.",
    "attacks": [],
-   "notes": "avoid direct hits"
+   "notes": "avoid direct hits",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 5,
+   "min_depth": 3,
+   "max_depth": 10
   },
   "snake": {
    "glyph": "s",
@@ -68,7 +89,12 @@
    "hit": 1,
    "description": "A venomous serpent. Its bite transmits poison.",
    "attacks": [],
-   "notes": "poison"
+   "notes": "poison",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 1,
+   "max_depth": 6
   },
   "strong fat": {
    "glyph": "F",
@@ -86,7 +112,12 @@
      "special": "Throw."
     }
    ],
-   "notes": "slow attacks; one hit can be 40% of a level-1 character's HP"
+   "notes": "slow attacks; one hit can be 40% of a level-1 character's HP",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 2,
+   "max_depth": 9
   },
   "goodboye": {
    "glyph": "j",
@@ -104,7 +135,12 @@
      "special": "Stands watch."
     }
    ],
-   "notes": "fast"
+   "notes": "fast",
+   "unique": false,
+   "movespeed": 30,
+   "regen_cooldown": 20,
+   "min_depth": 3,
+   "max_depth": 10
   },
   "kobold": {
    "glyph": "k",
@@ -116,10 +152,23 @@
    "ac": 2,
    "hit": 1,
    "description": "Ugly dog-faced beast. They enjoy torturing cats.",
-   "attacks": []
+   "attacks": [],
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 2,
+   "max_depth": 10
   },
   "bat": {
-   "glyph": "b"
+   "glyph": "b",
+   "unique": false,
+   "movespeed": 30,
+   "regen_cooldown": 20,
+   "min_depth": 1,
+   "max_depth": 7,
+   "hp": 6,
+   "hit": 0,
+   "ac": 5
   },
   "ahegao": {
    "glyph": "A",
@@ -132,7 +181,12 @@
    "hit": 6,
    "description": "A giant, floating head. Cross-eyed and Nearly blind. Can fly.",
    "attacks": [],
-   "notes": "flies; nearly blind"
+   "notes": "flies; nearly blind",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 7,
+   "max_depth": 14
   },
   "amos king": {
    "glyph": "@",
@@ -153,7 +207,10 @@
    "drops": [
     "Picture Book"
    ],
-   "notes": "boss; drops the Picture Book that teaches Feisty"
+   "notes": "boss; drops the Picture Book that teaches Feisty",
+   "unique": true,
+   "movespeed": 60,
+   "regen_cooldown": 20
   },
   "cordella": {
    "glyph": "ç",
@@ -172,7 +229,12 @@
      "type": "Ranged"
     }
    ],
-   "notes": "comes with 5 Dolls (glyph δ)"
+   "notes": "comes with 5 Dolls (glyph δ)",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 3,
+   "max_depth": 10
   },
   "doll": {
    "glyph": "δ",
@@ -209,7 +271,12 @@
      "type": "Ranged"
     }
    ],
-   "notes": "kill first: heals others"
+   "notes": "kill first: heals others",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 3,
+   "max_depth": 10
   },
   "mimic": {
    "glyph": "?",
@@ -227,7 +294,12 @@
      "special": "Inflicts weakness."
     }
    ],
-   "notes": "looks like an item ('?' glyph)"
+   "notes": "looks like an item ('?' glyph)",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 7,
+   "max_depth": 14
   },
   "protein golem": {
    "glyph": "8",
@@ -240,7 +312,12 @@
    "hit": 10,
    "description": "Made from iron and rare minerals. Feeds off protein. Cannot be transformed. Cannot naturally regenerate.",
    "attacks": [],
-   "notes": "330 HP: do not fight at low level"
+   "notes": "330 HP: do not fight at low level",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": "never",
+   "min_depth": 22,
+   "max_depth": 28
   },
   "ur-vine": {
    "glyph": "V",
@@ -258,7 +335,244 @@
      "special": "Bind."
     }
    ],
-   "notes": "AC 15"
+   "notes": "AC 15",
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 10,
+   "min_depth": 4,
+   "max_depth": 11
+  },
+  "scorpion": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 2,
+   "max_depth": 10,
+   "hp": 10,
+   "hit": 2,
+   "ac": 1
+  },
+  "zombie": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": "never",
+   "min_depth": 8,
+   "max_depth": 15,
+   "hp": 40,
+   "hit": 5,
+   "ac": 3
+  },
+  "heavy champion": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 9,
+   "max_depth": 16,
+   "hp": 70,
+   "hit": 5,
+   "ac": 9
+  },
+  "dreadnut": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 5,
+   "min_depth": 12,
+   "max_depth": 19,
+   "hp": 45,
+   "hit": 7,
+   "ac": 7
+  },
+  "naga": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 10,
+   "min_depth": 12,
+   "max_depth": 19,
+   "hp": 35,
+   "hit": 4,
+   "ac": 7
+  },
+  "ghoul": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 9,
+   "max_depth": 16,
+   "hp": 50,
+   "hit": 5,
+   "ac": 7
+  },
+  "succufaerie": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 11,
+   "max_depth": 19,
+   "hp": 10,
+   "hit": 3,
+   "ac": 7
+  },
+  "lamia": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 1,
+   "min_depth": 13,
+   "max_depth": 20,
+   "hp": 70,
+   "hit": 6,
+   "ac": 8
+  },
+  "naga bard": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 10,
+   "min_depth": 14,
+   "max_depth": 21,
+   "hp": 80,
+   "hit": 8,
+   "ac": 10
+  },
+  "salamander": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 10,
+   "min_depth": 13,
+   "max_depth": 21,
+   "hp": 60,
+   "hit": 8,
+   "ac": 9
+  },
+  "centaur": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 14,
+   "max_depth": 21,
+   "hp": 40,
+   "hit": 9,
+   "ac": 7
+  },
+  "manticore": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 16,
+   "max_depth": 23,
+   "hp": 70,
+   "hit": 7,
+   "ac": 8
+  },
+  "manjackal": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 17,
+   "max_depth": 24,
+   "hp": 60,
+   "hit": 11,
+   "ac": 9
+  },
+  "medusa": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 18,
+   "max_depth": 25,
+   "hp": 30,
+   "hit": 9,
+   "ac": 5
+  },
+  "wild lily": {
+   "aliases": [
+    "monsterlily"
+   ],
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 19,
+   "max_depth": 28,
+   "hp": 110,
+   "hit": 11,
+   "ac": 12
+  },
+  "igor": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 22,
+   "max_depth": 28,
+   "hp": 30,
+   "hit": 11,
+   "ac": 15
+  },
+  "pudding": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": "never",
+   "min_depth": 21,
+   "max_depth": 28,
+   "hp": 100,
+   "hit": 9,
+   "ac": 3
+  },
+  "sphinx": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 23,
+   "max_depth": 28,
+   "hp": 120,
+   "hit": 11,
+   "ac": 12
+  },
+  "poison lily": {
+   "unique": false,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "min_depth": 27,
+   "max_depth": 28,
+   "hp": 110,
+   "hit": 11,
+   "ac": 12
+  },
+  "cerberus": {
+   "unique": false,
+   "movespeed": 30,
+   "regen_cooldown": 20,
+   "min_depth": 25,
+   "max_depth": 28,
+   "hp": 120,
+   "hit": 10,
+   "ac": 8
+  },
+  "lilith": {
+   "unique": true,
+   "movespeed": 60,
+   "regen_cooldown": 20,
+   "hp": 55,
+   "hit": 7,
+   "ac": 9
+  },
+  "samson": {
+   "scaling": {
+    "s": "max(0, depth - 10)",
+    "hp": [
+     55,
+     7
+    ],
+    "hit": [
+     2,
+     0.5
+    ],
+    "ac": [
+     5,
+     0.5
+    ],
+    "note": "stat = base + per_s * s; hit and ac are rounded"
+   },
+   "unique": true,
+   "movespeed": 60,
+   "regen_cooldown": 20
   }
  },
  "mechanics": {
@@ -273,5 +587,6 @@
   "purity": "the number after the dot in the top bar; +1 per accepted altar demand",
   "noise": "HUD 'Noise' bar, 7 notches ('=' filled); 'Stealth' value turns orange '§' once noticed",
   "locked_descents": "no message and no reaction to descend; a crystal has to be collected (and used) to open them; detected by 'descend on the stairs changed nothing' twice"
- }
+ },
+ "_about_csv": "movespeed/regen_cooldown/min_depth/max_depth/unique come from monster_stats.csv (game stats, 2026-12-15). movespeed: lower = faster (30 fast, 60 normal). Uniques have no depth range. Shamir is unique but a normal enemy: not a boss, never a sign of progress."
 }

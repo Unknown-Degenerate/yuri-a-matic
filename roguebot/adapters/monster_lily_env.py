@@ -46,6 +46,24 @@ class MonsterLilyEnv:
         self.prev_map = None
         self.is_detected = False
         self.has_rash = False
+        self.rash_ticks = 0
+        self.poison_ticks = 0
+        self.has_weak = False
+        self.has_preg = False
+        self.medicine = 0                       # Medicine potions in the bag, as of the last time it was opened
+        self._medicine_next = 0                 # step before which the reflex does not try again
+        # Pantsu altar task: an unused garment is rejected ("These underpants have not been used"); wear it for
+        # PANTSU_STEPS steps (other actions go on as normal), swap the best armour back, return and offer it again.
+        self.pantsu_phase = None                # None | "wear" | "return"
+        self.pantsu_item = None                 # name of the garment being used up
+        self.pantsu_count = 0                   # steps worn so far
+        self.pantsu_tries = 0
+        self._pantsu_todo = None                # "start" is queued by the rejection message
+        self._pantsu_t0 = 0
+        self._pantsu_next = 0
+        self._last_offered = None
+        self._drink_index = 0
+        self.pantsu_steps = int(os.environ.get("PANTSU_STEPS", "100"))
         self.has_purity = False
         self.active_statuses = []
         self.altar_requirement = None
@@ -114,6 +132,8 @@ class MonsterLilyEnv:
             10: "USE_ITEM",          # next scroll/potion/other consumable, round-robin
             11: "EQUIP_BEST",        # equip the best weapon/armour whose level requirement is met
             12: "DROP_WORST_ARMOR",  # drop the weakest spare armour ('d'); on an altar this is the offering
+            13: "THROW",             # 't': throw an egg / offensive fluid / unknown fluid at the nearest monster
+            14: "DRINK",             # drink a potion that is safe or still unidentified (never Medicine)
         }
         self.inv_capacity = int(os.environ.get("INV_CAPACITY", "26"))
         self.inv_count = 0
@@ -310,6 +330,11 @@ class MonsterLilyEnv:
         print(f"[Env] Settings: '{ROW_NAMES[row]}' differs from target; pressing {key}.")
         return key
 
+    def _status_level(self, name):
+        """Level of a status from "Rash 2" / "Poison 3" (1 when the HUD showed the status without a level)."""
+        lv = [int((re.search(r"\d+", t) or ["1"])[0]) for t in self.active_statuses if name in t.lower()]
+        return max(lv) if lv else 0
+
     def reset(self):
         print(f"[Env {os.environ.get('DISPLAY', ':99')}] reset: launching the game "
               f"(first reset also verifies the settings, up to {240 if not self.settings_verified else 90}s)", flush=True)
@@ -492,6 +517,24 @@ class MonsterLilyEnv:
         self.current_floor = 1
         self.is_detected = False
         self.has_rash = False
+        self.rash_ticks = 0
+        self.poison_ticks = 0
+        self.has_weak = False
+        self.has_preg = False
+        self.medicine = 0                       # Medicine potions in the bag, as of the last time it was opened
+        self._medicine_next = 0                 # step before which the reflex does not try again
+        # Pantsu altar task: an unused garment is rejected ("These underpants have not been used"); wear it for
+        # PANTSU_STEPS steps (other actions go on as normal), swap the best armour back, return and offer it again.
+        self.pantsu_phase = None                # None | "wear" | "return"
+        self.pantsu_item = None                 # name of the garment being used up
+        self.pantsu_count = 0                   # steps worn so far
+        self.pantsu_tries = 0
+        self._pantsu_todo = None                # "start" is queued by the rejection message
+        self._pantsu_t0 = 0
+        self._pantsu_next = 0
+        self._last_offered = None
+        self._drink_index = 0
+        self.pantsu_steps = int(os.environ.get("PANTSU_STEPS", "100"))
         self.has_purity = False
         self.active_statuses = []
         self.altar_requirement = None
@@ -610,6 +653,7 @@ class MonsterLilyEnv:
         if tab == "Items":
             before = self.crystals
             self.crystals = sum(it.get("qty", 1) or 1 for it in items if "crystal" in it["name"].lower())
+            self.medicine = sum(it.get("qty", 1) or 1 for it in items if "medicine" in it["name"].lower())
             if self.stairs_locked and self.crystals < before:           # used on the stairs: they open
                 self.stairs_locked, self.descend_noops = False, 0
                 self._pending_bonus += self.r_unlock
@@ -736,7 +780,7 @@ class MonsterLilyEnv:
         self._finish_inventory()
         return done
 
-    def _drop_worst_armor(self):
+    def _drop_worst_armor(self, prefer=None):
         disp = os.environ.get("DISPLAY", ":99")
         lst = self._open_inventory()
         if not lst:
@@ -751,6 +795,10 @@ class MonsterLilyEnv:
         done = False
         if spare:
             ac, item = min(spare, key=lambda t: t[0])
+            if prefer:
+                chosen = [t for t in spare if t[1]["name"] == prefer]
+                ac, item = chosen[0] if chosen else (ac, item)
+            self._last_offered = item["name"]
             print(f"[Env {disp}] dropping spare armour {item['name']} (AC {ac})", flush=True)
             self.controller.send_key(item["key"], delay=0.1)
             time.sleep(0.2)
@@ -800,6 +848,251 @@ class MonsterLilyEnv:
                         pass
         self._finish_inventory()
         return done
+
+    MEDICINE_RETRY = 15                          # steps between attempts (opening the bag costs real time)
+
+    def _medicine_due(self):
+        """Medicine is drunk as a reflex, whatever the policy does:
+        * Preg - Amos King warped into the player (Uterus Warp): medicine kills him, and the sooner the better;
+        * Weak - a mimic's infection, which keeps lowering max HP until cured: as soon as no monster is near."""
+        if self.steps < self._medicine_next:
+            return False
+        if self._last_screen_type not in (None, "GAMEPLAY"):
+            return False
+        if self.has_preg:
+            return True
+        if self.has_weak and self.medicine > 0:
+            sc = F.scan(self.prev_map) if self.prev_map is not None else None
+            p = sc and sc["player"]
+            return bool(p) and not any(F.manhattan(p, m[:2]) <= 6 for m in sc["monsters"])
+        return False
+
+    def _drink_medicine(self):
+        """Open the bag, find the Medicine potion and drink it ('u' on its detail dialog, like _use_item)."""
+        disp = os.environ.get("DISPLAY", ":99")
+        self._medicine_next = self.steps + self.MEDICINE_RETRY
+        lst = self._open_inventory()
+        done = False
+        if lst:
+            meds = [it for it in lst["items"] if "medicine" in it["name"].lower()]
+            if meds:
+                item = meds[0]
+                detail = self._item_detail(item, refresh=True)
+                if detail and "u" in detail["hotkeys"]:
+                    self.controller.send_key(item["key"], delay=0.1)
+                    time.sleep(0.2)
+                    self.controller.send_key("u", delay=0.1)
+                    time.sleep(0.3)
+                    print(f"[Env {disp}] drank {item['name']} ({'Preg' if self.has_preg else 'Weak'})", flush=True)
+                    self.medicine = max(0, self.medicine - 1)
+                    self.has_preg = self.has_weak = False        # re-read from the next frame
+                    done = True
+            else:
+                self.medicine = 0
+                print(f"[Env {disp}] {'Preg' if self.has_preg else 'Weak'} but no Medicine in the bag", flush=True)
+        self._finish_inventory()
+        return done
+
+    # ---- throwing and drinking ------------------------------------------------------------------------
+    # The 't' command opens "Throw what?" (rows like "|a ÷ Steel Egg x6 |": letter, icon, name), the item's letter
+    # opens "Throw Steel Egg? <target>" (enter: Confirm, tab: Switch, esc: Cancel) aimed at the nearest monster.
+    THROW_ITEM_RX = re.compile(r"^\|?\s*([a-z])\s+(\S)\s+(.+?)\s*\|?\s*$")
+    THROW_RANGE = 7
+    THROW_EGGS = ("steel egg", "massage egg")                  # throw weapons ("never miss")
+    THROW_FLUIDS = ("bomber", "binding", "lethargy")           # identified fluids that hurt or hold a monster
+    THROW_IDENTIFY = os.environ.get("THROW_IDENTIFY", "1") != "0"     # throw unknown fluids to find out what they do
+    # fluid names as the bag shows them once identified ("Faery", "Darkness" ...); anything else with a '!' icon
+    # ("Cloud Silver", "Thick Violet") is still unidentified
+    KNOWN_FLUIDS = ("darkness", "faery", "ogre", "burning", "shadow", "sprinter", "binding", "gag", "meat", "sprout",
+                    "lethargy", "creamsack", "medicine", "bomber")
+    DRINK_SAFE = ("sprinter", "shadow")                        # worth drinking once identified
+    DRINK_UNKNOWN = os.environ.get("DRINK_UNKNOWN", "1") != "0"       # drink unknown fluids to identify them
+
+    @classmethod
+    def _fluid_state(cls, icon, name):
+        """-> (is_fluid, base_name_lower, identified)."""
+        if icon != "!":
+            return False, name.lower(), False
+        base = re.sub(r"\s+x\d+$", "", name.strip()).lower()
+        base = re.sub(r"\s+fluid$", "", base)
+        return True, base, base in cls.KNOWN_FLUIDS
+
+    def _pick_throw(self, rows):
+        """rows: [(letter, icon, name)] -> the letter to throw, or None. Eggs first, then fluids that hurt, then
+        (to identify them) fluids that are still unknown."""
+        best = None
+        for letter, icon, name in rows:
+            n = name.lower()
+            fluid, base, known = self._fluid_state(icon, name)
+            if n.startswith(self.THROW_EGGS):
+                rank = 0
+            elif fluid and known and base in self.THROW_FLUIDS:
+                rank = 1
+            elif fluid and not known and self.THROW_IDENTIFY:
+                rank = 2
+            else:
+                continue
+            if best is None or rank < best[0]:
+                best = (rank, letter)
+        return best[1] if best else None
+
+    def _throw(self):
+        """Throw at the nearest monster. -> True when the throw was confirmed."""
+        disp = os.environ.get("DISPLAY", ":99")
+        sc = F.scan(self.prev_map) if getattr(self, "prev_map", None) else None
+        p = sc and sc["player"]
+        if not p or not any(F.manhattan(p, m[:2]) <= self.THROW_RANGE for m in sc["monsters"]):
+            return False                                           # nothing to throw at: press nothing
+        self.controller.send_key("t", delay=0.1)
+        state, frame, ok = self._wait_frame(lambda s, f: "throw what" in (s.get("modal_text") or "").lower(), tries=8)
+        if not ok:
+            self._close_menus(state or {}, frame)
+            return False
+        rows = []
+        for ln in (state.get("modal_text") or "").splitlines():
+            m = self.THROW_ITEM_RX.match(ln.strip())
+            if m:
+                rows.append((m.group(1), m.group(2), m.group(3)))
+        letter = self._pick_throw(rows)
+        if letter is None:                                         # nothing worth throwing
+            self.controller.send_key("Escape", delay=0.1)
+            return False
+        self.controller.send_key(letter, delay=0.1)
+        state, frame, ok = self._wait_frame(
+            lambda s, f: "confirm" in (s.get("modal_text") or "").lower() and "throw" in (s.get("modal_text") or "").lower(),
+            tries=8)
+        if not ok:                                                 # no aim dialog (no target in view): back out
+            self.controller.send_key("Escape", delay=0.1)
+            return False
+        self.controller.send_key("Return", delay=0.1)             # Enter only on the aim dialog
+        time.sleep(0.2)
+        name = next((r[2] for r in rows if r[0] == letter), "?")
+        print(f"[Env {disp}] threw {name}", flush=True)
+        getattr(self, "enchants", None) and self.enchants.invalidate()
+        getattr(self, "_item_cache", {}).clear()                  # letters change when a stack is used up
+        return True
+
+    def _pick_potion(self, items):
+        """Round-robin over the fluids worth drinking: unknown ones (to identify them) and the safe identified ones.
+        Medicine is kept for Preg / Weak; harmful identified fluids are never drunk."""
+        ok = []
+        for it in items:
+            fluid, base, known = self._fluid_state(it.get("icon"), it["name"])
+            if not fluid:
+                continue
+            if (not known and self.DRINK_UNKNOWN) or (known and base in self.DRINK_SAFE):
+                ok.append(it)
+        if not ok:
+            return None
+        item = ok[self._drink_index % len(ok)]
+        self._drink_index += 1
+        return item
+
+    def _drink(self):
+        """Drink one potion picked by _pick_potion ('u' on its detail dialog, or the Drink / Swallow key)."""
+        disp = os.environ.get("DISPLAY", ":99")
+        lst = self._open_inventory()
+        if not lst:
+            return False
+        done = False
+        item = self._pick_potion(lst["items"])
+        if item:
+            detail = self._item_detail(item, refresh=True)
+            keys = detail["hotkeys"] if detail else {}
+            key = next((k for k, v in keys.items() if re.search(r"drink|swallow|quaff", v, re.I)), "u" if "u" in keys else None)
+            if key:
+                self.controller.send_key(item["key"], delay=0.1)
+                time.sleep(0.2)
+                self.controller.send_key(key, delay=0.1)
+                time.sleep(0.3)
+                print(f"[Env {disp}] drank {item['name']}", flush=True)
+                self._item_cache.clear()
+                self.enchants.invalidate()
+                done = True
+        self._finish_inventory()
+        return done
+
+    # ---- Pantsu altar task ------------------------------------------------------------------------------
+    def _pantsu_calm(self):
+        sc = F.scan(self.prev_map) if getattr(self, "prev_map", None) else None
+        p = sc and sc["player"]
+        return bool(p) and not any(F.manhattan(p, m[:2]) <= 6 for m in sc["monsters"])
+
+    def _pantsu_tick(self):
+        """Runs every step; everything else the bot does goes on as normal in between."""
+        if self._last_screen_type not in (None, "GAMEPLAY"):
+            return
+        if self._pantsu_todo == "start":
+            self._pantsu_todo = None
+            self._pantsu_start()
+        elif self.pantsu_phase == "wear":
+            self.pantsu_count = self.steps - self._pantsu_t0
+            if self.pantsu_count >= self.pantsu_steps and self.steps >= self._pantsu_next and self._pantsu_calm():
+                self._pantsu_restore()
+        elif self.pantsu_phase == "return" and self.under_tile in ("_", "\\") and self.steps >= self._pantsu_next \
+                and self._pantsu_calm():
+            self._pantsu_next = self.steps + 5
+            self._drop_worst_armor(prefer=self.pantsu_item)           # answers "Offer your X to the God of Pantsu?"
+
+    def _pantsu_start(self):
+        """The god rejected the garment: pick it up again and wear it; the step counter starts now."""
+        disp = os.environ.get("DISPLAY", ":99")
+        name = self._last_offered
+        self.pantsu_tries += 1
+        if self.pantsu_tries > 3 or not name:
+            print(f"[Env {disp}] pantsu altar: giving up after {self.pantsu_tries - 1} rejections", flush=True)
+            self.pantsu_phase = None
+            return
+        self.controller.send_key("g", delay=0.1)                      # it lies on the altar tile
+        time.sleep(0.3)
+        lst = self._open_inventory()
+        done = False
+        if lst:
+            item = next((it for it in lst["items"] if it["kind"] == "armor" and it["name"] == name), None)
+            detail = self._item_detail(item, refresh=True) if item else None
+            if detail and "u" in detail["hotkeys"]:
+                self.controller.send_key(item["key"], delay=0.1)
+                time.sleep(0.2)
+                self.controller.send_key("u", delay=0.1)               # wear it
+                time.sleep(0.3)
+                self._item_cache.clear()
+                self.enchants.invalidate()
+                self._enchant_dirty = True
+                done = True
+        self._finish_inventory()
+        if done:
+            self.pantsu_phase, self.pantsu_item, self._pantsu_t0, self.pantsu_count = "wear", name, self.steps, 0
+            print(f"[Env {disp}] pantsu altar: wearing {name} for {self.pantsu_steps} steps", flush=True)
+        else:
+            print(f"[Env {disp}] pantsu altar: could not find {name} to wear", flush=True)
+            self.pantsu_phase = None
+
+    def _pantsu_restore(self):
+        """Worn long enough: put the best armour back on and head for the altar."""
+        disp = os.environ.get("DISPLAY", ":99")
+        self._pantsu_next = self.steps + 15
+        lst = self._open_inventory()
+        best = None
+        if lst:
+            for item in lst["items"]:
+                if item["kind"] != "armor" or item["name"] == self.pantsu_item:
+                    continue
+                detail = self._item_detail(item)
+                if detail and "u" in detail["hotkeys"] and (best is None or detail.get("ac", 0) > best[0]):
+                    best = (detail.get("ac", 0), item)
+            if best:
+                self.controller.send_key(best[1]["key"], delay=0.1)
+                time.sleep(0.2)
+                self.controller.send_key("u", delay=0.1)
+                time.sleep(0.3)
+                self._item_cache.clear()
+                self.enchants.invalidate()
+                self._enchant_dirty = True
+        self._finish_inventory()
+        self.pantsu_phase = "return"
+        print(f"[Env {disp}] pantsu altar: {self.pantsu_count} steps worn; "
+              f"{'swapped back to ' + best[1]['name'] if best else 'no other armour to swap back'}; heading for the altar",
+              flush=True)
 
     def _prompt_yes(self, state):
         """Which dialogs are answered Yes. Everything else gets No."""
@@ -876,6 +1169,8 @@ class MonsterLilyEnv:
     # Only the "death" demand has been seen; any other word after "yearns for" is stored and logged.
     PRAY_RX = re.compile(r"kneel to pray", re.I)
     DEMAND_RX = re.compile(r"(?:yearns? for|desires?|demands?) (?:a |an |the )?([a-z]+)", re.I)   # death / underpants / noise
+    NOT_USED_RX = re.compile(r"not been us|god rejects", re.I)      # "These underpants have not been used. The god rejects them!"
+    OFFER_OK_RX = re.compile(r"pleased (by|with) your offering", re.I)
     ACCEPT_RX = re.compile(r"goddess accepts the death of ([A-Za-z' -]+)", re.I)
 
     def _note_altar_text(self, text):
@@ -891,6 +1186,12 @@ class MonsterLilyEnv:
             self.altar_requirement = m.group(1).lower()
             self.altar_done = False
             print(f"[Env {disp}] altar demands: {self.altar_requirement}", flush=True)
+        if self.NOT_USED_RX.search(flat) and self.pantsu_phase in (None, "return") and self._last_offered:
+            self._pantsu_todo = "start"                     # the offering was rejected: wear it first
+            print(f"[Env {disp}] pantsu altar: {self._last_offered} has not been used", flush=True)
+        if self.pantsu_phase == "return" and self.OFFER_OK_RX.search(flat):
+            print(f"[Env {disp}] pantsu altar: offering accepted", flush=True)
+            self.pantsu_phase, self.pantsu_item, self.pantsu_tries = None, None, 0
         m = self.ACCEPT_RX.search(flat)
         if m:
             reward += self.r_altar_death
@@ -938,6 +1239,10 @@ class MonsterLilyEnv:
         """Depth and exploration reward. Both are high-water marks, so they cannot be farmed."""
         reward = 0.0
         floor = ui.get("floor", self.best_floor)
+        area = ui.get("area") or "Hall"
+        if area != "Hall":                      # "Labs 1" is the depth after the last Hall: the HUD restarts at 1
+            offsets = self.__dict__.setdefault("_area_offsets", {})
+            floor += offsets.setdefault(area, self.best_floor)
         if self.best_floor < floor <= self.best_floor + self.max_floor_jump:
             if self._floor_pending == floor:          # same reading twice in a row: not an OCR slip
                 reward += self.r_depth * (floor - self.best_floor)
@@ -981,13 +1286,16 @@ class MonsterLilyEnv:
                 return
             time.sleep(0.03)
 
-    MACROS = ("EQUIP_BEST", "DROP_WORST_ARMOR", "USE_ITEM")
+    MACROS = ("EQUIP_BEST", "DROP_WORST_ARMOR", "USE_ITEM", "THROW", "DRINK")
 
     def step(self, action_idx):
         step_start_time = time.time()
         self.steps += 1
         action_str = self.action_map.get(action_idx, "WAIT")
         self._last_action = action_str
+        if self._medicine_due():
+            self._drink_medicine()
+        self._pantsu_tick()
         prev_map = self.prev_map
         before_sig = self.parser.last_frame_hash
 
@@ -1005,6 +1313,10 @@ class MonsterLilyEnv:
             self._equip_best()
         elif action_str == "DROP_WORST_ARMOR":
             self._drop_worst_armor()
+        elif action_str == "THROW":
+            self._throw()
+        elif action_str == "DRINK":
+            self._drink()
         elif action_str == "USE_ITEM":
             self._use_item()
         t1 = time.time()
@@ -1078,6 +1390,10 @@ class MonsterLilyEnv:
 
             self.active_statuses = state.get("statuses", [])
             self.has_rash = any("rash" in s.lower() for s in self.active_statuses)
+            self.rash_ticks = self._status_level("rash")               # 3 ticks make it permanent
+            self.poison_ticks = self._status_level("pois")
+            self.has_weak = any("weak" in s.lower() for s in self.active_statuses)
+            self.has_preg = any("preg" in s.lower() for s in self.active_statuses)
             self.has_purity = any("purity" in s.lower() for s in self.active_statuses)
             self.is_detected = ui.get("detected", False)
 
