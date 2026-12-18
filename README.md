@@ -193,7 +193,7 @@ Practical order: run a 100,000-step trial first (about 16-19 h) and check `rollo
 
 ## 6. Layout
 
-The current testing tree is laid out as follows. Keep runtime data between runs.
+The current tree is laid out as follows. Keep runtime data between runs.
 
 ```text
 rebuild_bots.sh      Dockerfile, docker-compose.yml, docker-entrypoint.sh

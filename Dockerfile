@@ -41,8 +41,11 @@ exec "$@"\n' \
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
-    && python -m compileall -q /usr/local/lib/python3.10/site-packages >/dev/null 2>&1 || true   # ship bytecode: torch imports are slow without it
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+# ship bytecode: torch imports are slow without it
+RUN python -m compileall -q /usr/local/lib/python3.10/site-packages >/dev/null 2>&1 || true
 
 COPY . .
 
