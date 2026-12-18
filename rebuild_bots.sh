@@ -14,6 +14,7 @@
 #   ./rebuild_bots.sh build                rebuild the image only
 #
 # Options (environment variables):  ENVS=3 (games in parallel, max 3)  STEPS=1000000
+#   VOYEUR=0 (disable dashboard)  VOYEUR_PORT (override localhost port)
 #   LOG_IMAGES=0 (no debug images)  MANAGER=models/manager_final.zip (watch with a learned manager)
 #   PRUNE=1 (also prune ALL stopped containers / dangling images / unused networks on this machine)
 set -Eeuo pipefail
@@ -82,6 +83,10 @@ case "$MODE" in
 esac
 
 echo "=== Stopping running bots ==="
+# Stop only this checkout's old monitor before recreating its trainer.
+if command -v python3 >/dev/null 2>&1; then
+  python3 voyeur/launch.py stop || echo "Warning: could not stop previous Voyeur monitor." >&2
+fi
 docker compose down --remove-orphans
 if [[ "${PRUNE:-0}" == "1" ]]; then
   docker container prune -f
@@ -107,6 +112,18 @@ case "$MODE" in
     BOT_CMD="$BOT_CMD" docker compose up -d --force-recreate
     echo "=== Container status ==="
     docker compose ps
+    VOYEUR_URL=""
+    if [[ "${VOYEUR:-1}" != 0 ]]; then
+      if command -v python3 >/dev/null 2>&1 && TRAINER_ID="$(docker compose ps -q trainer)" && [[ -n "$TRAINER_ID" ]]; then
+        if ! VOYEUR_URL="$(python3 voyeur/launch.py start yuri "$TRAINER_ID" "$ENVS")"; then
+          echo "Warning: Voyeur could not start; training continues." >&2
+          VOYEUR_URL=""
+        fi
+      else
+        echo "Warning: Voyeur needs host Python 3 and a running trainer; training continues." >&2
+      fi
+    fi
     echo "=== Follow logs ==="
-    echo "docker compose logs -f trainer --tail=100" ;;
+    echo "docker compose logs -f trainer --tail=100"
+    if [[ -n "$VOYEUR_URL" ]]; then echo "Voyeur: $VOYEUR_URL"; fi ;;
 esac
