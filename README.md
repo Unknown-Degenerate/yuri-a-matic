@@ -11,7 +11,7 @@ A reinforcement-learning bot that plays the roguelike Monster Lily by reading th
 
 Pronounced "Urea-matic."
 
-[Quick start](#1-quick-start) · [How it works](#2-how-the-bot-works) · [What the game does](#3-what-the-game-does-from-screenshots) · [Training time](#4-training-time) · [Troubleshooting](#5-troubleshooting) · [Layout](#6-layout) · [Exporting knowledge](#7-exporting-the-knowledge-base) · [Known gaps](#8-known-gaps) · [Contributing](#contributing) · [License](#license) · [QNA](#qna-questions-never-asked)
+[Quick start](#1-quick-start) · [How it works](#2-how-the-bot-works) · [What the game does](#3-what-the-game-does-from-screenshots) · [Training time](#4-training-time) · [Troubleshooting](#5-troubleshooting) · [Layout](#6-layout) · [Voyeur](#7-voyeur) · [Exporting knowledge](#8-exporting-the-knowledge-base) · [Known gaps](#9-known-gaps) · [Contributing](#contributing) · [License](#license) · [QNA](#qna-questions-never-asked)
 
 ## Requirements
 
@@ -194,26 +194,41 @@ Practical order: run a 100,000-step trial first (about 16–19 h) and check `rol
 
 ## 6. Layout
 
+`main` holds the project README and architecture specification. Check out `stable` for the stable implementation or `testing` for the current development tree shown below (Voyeur and the newer depth/status readers are on `testing`).
+
 ```text
-rebuild_bots.sh  docker-compose.yml  Dockerfile  teacher.txt  README.md  CHANGES.md
-train.py  watch.py  gym_wrapper.py
-roguebot/adapters/   monster_lily_env.py  screen_parser.py  glyph_reader.py  screen_classifier.py  inventory_reader.py
-                     enchant_tracker.py  knowledge_learner.py  controller.py  ocr_backend.py  settings_reader.py ...
-roguebot/core/       features.py  hierarchy.py  policy.py  torch_env.py  monsters.py
-                     (adapters also: examine_reader.py)
-monster_stats.json   recorded Examine cards + altar / noise / lock mechanics
-game_knowledge.json  knowledge.json  options-fullgame.template.json
-tests/               pytest suite (no game needed; includes real screenshots in tests/frames/shots):  ./rebuild_bots.sh test
-tools/               label_screen.py, profile_frame.py, extract_game_knowledge.py, harvest_glyphs.py, glyph_truth.json
+rebuild_bots.sh      Dockerfile, docker-compose.yml, docker-entrypoint.sh
+train.py             watch.py, gym_wrapper.py, main.py
+roguebot/adapters/   monster_lily_env.py, screen_parser.py, glyph_reader.py,
+                     screen_classifier.py, controller.py, inventory_reader.py,
+                     enchant_tracker.py, ocr_backend.py, status_levels.py, ...
+roguebot/core/       hierarchy.py, policy.py, features.py, depth.py, monsters.py,
+                     lifecycle.py, rl_agent.py, torch_env.py
+monster_stats.json   game_knowledge.json, game_rules.json, knowledge.json
+docs/                technical-model.md
+tests/               pytest suite and recorded screen fixtures
+tools/               label_screen.py, profile_frame.py, export_knowledge.py, ...
 data/                glyphs_learned.json, torch_env.json (keep)
-legacy/              superseded code, kept for reference
+docker/              optional GPU Dockerfile, Compose and requirements
+voyeur/              install.sh, voyeur-snapshot, collector.py, test_collector.py
+  web/               index.html and logo assets
+  README.md          setup and monitoring instructions
+teacher.txt          copy-paste commands and screen labelling
 ```
 
-## 7. Exporting the knowledge base
+## 7. Voyeur
+
+If you are going to watch the bot make questionable decisions for several hours, you might as well do it from a browser. Available on the `testing` branch, Voyeur watches the existing Xvfb displays (`:99`, `:100`, `:101`), taking one screenshot every 15 seconds. Choose between the CCTV overview and the Twitch-style interface.
+
+The Statistics page shows PPO metrics, deepest dungeon floor, confirmed deaths and training logs. Voyeur reads screenshots and Docker logs without controlling the game or interrupting training. See [installation and configuration](https://github.com/Unknown-Degenerate/yuri-a-matic/blob/testing/voyeur/README.md).
+
+![Voyeur's Twitch-style interface (the shared monitor showing Lily’s Triad)](https://raw.githubusercontent.com/Unknown-Degenerate/yuri-a-matic/testing/voyeur/screenshot.webp)
+
+## 8. Exporting the knowledge base
 
 `./rebuild_bots.sh export` (or `python3 tools/export_knowledge.py OUT --images --zip`) writes one bundle: `briefing.md` (the whole knowledge as text, to give to another language model), `knowledge.json` (rules, monsters joined from the game binary and the examine cards, items, vocabulary, the bot's action / goal / reward spec, legacy data with its conflicts marked), `glyphs.json`, `evidence/` (the screenshots and their ground truth), and `MANIFEST.json` (sha256 of every file and a content hash; the export is deterministic). Facts that are unknown stay listed as open questions. `game_rules.json` is the source of truth for rules and mechanics: edit it when you learn something. `tools/import_knowledge.py` verifies a bundle and merges its glyphs and monster stats into another project without overwriting what that project already knows.
 
-## 8. Known gaps
+## 9. Known gaps
 
 - **Not verified against the real game:** goal budgets / descend rule, what locked stairs and the crystal look like, what makes a skirt "used", and the hierarchy's behaviour (tested only on a mock game; training pipelines were exercised on the mock, the real game runs only through `worker` so far).
 - The spec document `ROG-O-MATIC_Technical_Model` describes a larger system (supervisor, JSONL events, hash-keyed knowledge, fleet training) than the code implements.
@@ -281,13 +296,4 @@ If it is, then: a proposed game module needs a good name, and a good name is a p
 started maxing its predictive powers by only doing one action ad nauseum
 Must prevent pathological behavior
 
-
 Thanks for calling. `NO CARRIER.`
-
-## 9. Voyeur
-
-If you are going to watch the bot make questionable decisions for several hours, you might as well do it from a browser. Available on the `testing` branch, Voyeur watches the existing Xvfb displays (`:99`, `:100`, `:101`), taking one screenshot every 15 seconds. Choose between the CCTV overview and the Twitch-style interface.
-
-The Statistics page shows PPO metrics, deepest dungeon floor, confirmed deaths and training logs. Voyeur reads screenshots and Docker logs without controlling the game or interrupting training. See [installation and configuration](https://github.com/Unknown-Degenerate/yuri-a-matic/blob/testing/voyeur/README.md).
-
-![Voyeur's Twitch-style interface (the shared monitor showing Lily’s Triad)](https://raw.githubusercontent.com/Unknown-Degenerate/yuri-a-matic/testing/voyeur/screenshot.webp)
